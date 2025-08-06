@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Food List</title>
+  <style>
+    .btn{
+      color:white;
+      background-color:blue;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .btn:hover{
+      background-color:#0056b6
+    }
+    .btn1{
+      color:white;
+      background-color:red;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .btn1:hover{
+      background-color:#0056b6
+    }
+    
+    .form-container {
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin: 20px auto;
+      width: 300px;
+      background: #f9f9f9;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 6px;
+    }
+    .submit-btn {
+      background: #4CAF50;
+      color: white;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align: center;">Food Entries</h2>
+  
+  <table id="foodTable" border="1" align="center">
+    <tr>
+      <th>Name</th>
+      <th>Price</th>
+      <th>Category</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </table>
+
+  <div id="div"></div> <!-- 🛠️ Edit form container -->
+
+  <script>
+    let foodEntries = JSON.parse(localStorage.getItem("foodEntries")) || [];
+    const table = document.getElementById("foodTable");
+
+    function displayEntries() {
+      // Clear table except header
+      table.innerHTML = `
+        <tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      `;
+      foodEntries.forEach((entry, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${entry.name}</td>
+          <td>₹${entry.price}</td>
+          <td>${entry.category}</td>
+          <td>${entry.description}</td>
+          <td>
+            <button class="btn" onclick="editEntry(${index})">Edit</button>
+            <button class="btn1" onclick="deleteEntry(${index})">Delete</button>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    function deleteEntry(index) {
+      foodEntries.splice(index, 1);
+      localStorage.setItem("foodEntries", JSON.stringify(foodEntries));
+      displayEntries();
+    }
+
+    function editEntry(index) {
+      const entry = foodEntries[index];
+      const editDiv = document.getElementById('div');
+      editDiv.innerHTML = `
+        <div class="form-container">
+          <h3>Edit Food Entry</h3>
+          <div class="form-group">
+            <label>Name:
+              <input type="text" id="name" class="form-input" value="${entry.name}" required />
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Price:
+              <input type="number" id="price" class="form-input" value="${entry.price}" min="0" required />
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Category:
+              <select id="category" class="form-input" required>
+                <option value="">Select</option>
+                <option value="Pizza" ${entry.category === "Pizza" ? "selected" : ""}>Pizza</option>
+                <option value="Burger" ${entry.category === "Burger" ? "selected" : ""}>Burger</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Description:
+              <textarea id="description" class="form-input">${entry.description}</textarea>
+            </label>
+          </div>
+          <button class="submit-btn" onclick="submitEdit(${index})">Submit</button>
+          <button onclick="clearEditForm()">back</button>
+        </div>
+      `;
+    }
+    function clearEditForm(){
+      document.getElementById("div").innerHTML="";
+    }
+    function submitEdit(index) {
+      const updatedEntry = {
+        name: document.getElementById("name").value,
+        price: document.getElementById("price").value,
+        category: document.getElementById("category").value,
+        description: document.getElementById("description").value
+      };
+      foodEntries[index] = updatedEntry;
+      localStorage.setItem("foodEntries", JSON.stringify(foodEntries));
+      document.getElementById("div").innerHTML = ""; // clear form
+      displayEntries();
+    }
+
+    // Initial load
+    displayEntries();
+  </script>
+</body>
+</html>
